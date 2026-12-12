@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch — Curated Movie Recommendations &amp; Where to Watch</title>
+  <meta name="description" content="Find your next great watch with CineMatch. Personalized movie recommendations, trailers, cast, and real-time OTT streaming availability powered by TMDB and JustWatch." />
+  <meta name="theme-color" content="#090A0F" />
+
+  <!-- Clean Cinematic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="CineMatch home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1.75"/>
+            <circle cx="16" cy="16" r="3.5" fill="currentColor"/>
+            <circle cx="16" cy="7.5" r="2" fill="currentColor"/>
+            <circle cx="24.5" cy="16" r="2" fill="currentColor"/>
+            <circle cx="16" cy="24.5" r="2" fill="currentColor"/>
+            <circle cx="7.5" cy="16" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">Cine<span class="accent-text">Match</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#quiz-section" class="nav-link">Taste Quiz</a>
+        <a href="#discover-rows" class="nav-link">Explore</a>
+        <a href="#watchlist-section" class="nav-link nav-watchlist">
+          Watchlist
+          <span class="watchlist-count" id="nav-watchlist-count" aria-label="Watchlist count">0</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="open-api-modal-btn" aria-haspopup="dialog" title="Configure TMDB API Key">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+          <span class="btn-label-desktop">API Key</span>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+      <nav aria-label="Mobile navigation">
+        <a href="#how-it-works" class="mobile-nav-link">How It Works</a>
+        <a href="#quiz-section" class="mobile-nav-link">Taste Quiz</a>
+        <a href="#discover-rows" class="mobile-nav-link">Explore Rows</a>
+        <a href="#watchlist-section" class="mobile-nav-link">
+          My Watchlist (<span id="mobile-watchlist-count">0</span>)
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Friendly Missing / Invalid API Key Banner -->
+  <div class="api-banner" id="api-banner" role="alert" hidden>
+    <div class="container api-banner-inner">
+      <div class="api-banner-text">
+        <strong id="api-banner-title">TMDB API key needed</strong>
+        <p id="api-banner-message">
+          Add your free TMDB v3 API key in <code>js/config.js</code> (under <code>TMDB_API_KEY</code>) to load real movies, ratings, trailers, and streaming availability — or enter one temporarily right now.
+        </p>
+      </div>
+      <div class="api-banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="banner-setup-btn">Enter API Key</button>
+        <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Get Free TMDB Key</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- 1. HERO SECTION -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <!-- Animation 1: Slowly moving film-poster background -->
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="poster-marquee" id="hero-poster-marquee">
+          <!-- Populated dynamically with real TMDB posters (or neutral geometric film frames before key is set) -->
+        </div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="container hero-content">
+        <p class="eyebrow">Curated Cinema &bull; Real-Time OTT Availability</p>
+        <h1 class="hero-title" id="hero-title">
+          Stop scrolling.<br />
+          <span class="italic-display accent-text">Find the film</span> made for tonight.
+        </h1>
+        <p class="hero-subtitle">
+          Match movies to your exact mood, language, and era — complete with trailers, cast, and verified streaming links across India and the world.
+        </p>
+
+        <!-- Search Bar + Find My Movie CTA -->
+        <div class="hero-controls">
+          <form class="hero-search-form" id="hero-search-form" role="search" aria-label="Search movies">
+            <label for="movie-search-input" class="sr-only">Search movies by title</label>
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+              </svg>
+              <input
+                type="search"
+                id="movie-search-input"
+                class="search-input"
+                placeholder="Search any movie title (e.g., Interstellar, 3 Idiots, Parasite)..."
+                autocomplete="off"
+                aria-describedby="search-hint"
+              />
+              <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Clear search" hidden>
+                &times;
+              </button>
+            </div>
+            <button type="submit" class="btn btn-outline" id="hero-search-submit">Search</button>
+          </form>
+
+          <button type="button" class="btn btn-primary btn-lg hero-cta-btn" id="find-my-movie-btn">
+            <span>Find my movie</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+        <p class="search-hint" id="search-hint">Live TMDB search &bull; Zero fake listings &bull; Instant streaming lookup</p>
+      </div>
+    </section>
+
+    <!-- 2. HOW IT WORKS (3 Steps) -->
+    <section class="section how-it-works" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-header centered">
+          <p class="eyebrow">Simple by design</p>
+          <h2 class="section-title" id="how-title">How CineMatch Works</h2>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number" aria-hidden="true">01</span>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </div>
+            <h3>Choose Your Taste</h3>
+            <p>Pick your current mood, preferred genre, language, release era, and minimum IMDb/TMDB rating score.</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number" aria-hidden="true">02</span>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="2.5"/>
+                <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
+              </svg>
+            </div>
+            <h3>Get Matched</h3>
+            <p>We query TMDB’s live catalog with your taste profile and tell you exactly why each film made the cut.</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number" aria-hidden="true">03</span>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="4" width="20" height="14" rx="2"/>
+                <path d="m10 9 5 3-5 3V9Z"/>
+                <path d="M8 21h8"/>
+              </svg>
+            </div>
+            <h3>Watch on OTT</h3>
+            <p>Inspect trailers, cast, and JustWatch-powered streaming, rent, or buy options for India or any country.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RECOMMENDATION QUIZ -->
+    <section class="section quiz-section" id="quiz-section" aria-labelledby="quiz-title">
+      <div class="container">
+        <div class="quiz-shell">
+          <div class="quiz-header">
+            <div>
+              <p class="eyebrow">Personalized Discovery</p>
+              <h2 class="section-title" id="quiz-title">Taste &amp; Mood Matcher</h2>
+              <p class="section-subtitle">Combine any filters below. Leave any option on “Any” for broader picks.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="quiz-reset-btn">Reset Filters</button>
+          </div>
+
+          <form class="quiz-form" id="quiz-form">
+            <!-- Step A: Mood -->
+            <fieldset class="quiz-group">
+              <legend class="quiz-label">1. What’s your mood tonight?</legend>
+              <div class="pill-grid" id="mood-pills" role="radiogroup" aria-label="Mood selection">
+                <!-- Populated by JS from config -->
+              </div>
+            </fieldset>
+
+            <!-- Step B: Genre -->
+            <fieldset class="quiz-group">
+              <legend class="quiz-label">2. Specific genre <span class="label-note">(optional — combines with mood)</span></legend>
+              <div class="pill-grid" id="genre-pills" role="radiogroup" aria-label="Genre selection">
+                <!-- Populated dynamically from TMDB /genre/movie/list -->
+              </div>
+            </fieldset>
+
+            <!-- Step C: Language, Release Era, Minimum Rating -->
+            <div class="quiz-select-row">
+              <div class="form-field">
+                <label for="quiz-language" class="quiz-label">3. Language</label>
+                <select id="quiz-language" class="select-control">
+                  <!-- Populated from config -->
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="quiz-era" class="quiz-label">4. Release Era</label>
+                <select id="quiz-era" class="select-control">
+                  <!-- Populated from config -->
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="quiz-rating" class="quiz-label">5. Minimum Rating</label>
+                <select id="quiz-rating" class="select-control">
+                  <!-- Populated from config -->
+                </select>
+              </div>
+            </div>
+
+            <div class="quiz-actions">
+              <button type="submit" class="btn btn-primary btn-lg" id="quiz-submit-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span>Match My Movies</span>
+              </button>
+              <span class="quiz-active-summary" id="quiz-active-summary" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4A. RESULTS GRID (Quiz Matches or Search Results) -->
+    <section class="section results-section" id="results-section" aria-labelledby="results-title" hidden>
+      <div class="container">
+        <div class="section-header row-between">
+          <div>
+            <p class="eyebrow" id="results-eyebrow">Tailored For You</p>
+            <h2 class="section-title" id="results-title">Your CineMatch Results</h2>
+            <p class="section-subtitle" id="results-subtitle" aria-live="polite"></p>
+          </div>
+          <div class="results-controls">
+            <button type="button" class="btn btn-outline btn-sm" id="clear-results-btn">Clear Results</button>
+          </div>
+        </div>
+
+        <!-- Animation 3: Film-reel loader while recommendations are fetched -->
+        <div class="reel-loader" id="reel-loader" role="status" aria-live="polite" hidden>
+          <div class="reel-spinner" aria-hidden="true">
+            <svg class="reel-wheel reel-wheel-left" viewBox="0 0 64 64" width="58" height="58" fill="none">
+              <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="32" cy="32" r="7" fill="currentColor"/>
+              <circle cx="32" cy="14" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="48" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="42" cy="46" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="22" cy="46" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="16" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <svg class="reel-wheel reel-wheel-right" viewBox="0 0 64 64" width="46" height="46" fill="none">
+              <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="32" cy="32" r="7" fill="currentColor"/>
+              <circle cx="32" cy="14" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="48" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="42" cy="46" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="22" cy="46" r="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="16" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div class="film-strip-bar"></div>
+          </div>
+          <p class="reel-loader-text" id="reel-loader-text">Spinning up the projector &amp; matching films...</p>
+        </div>
+
+        <!-- Results Error / Empty State -->
+        <div class="state-box" id="results-state-box" hidden></div>
+
+        <!-- Matched / Search Results Grid -->
+        <div class="movies-grid" id="results-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4B. CURATED ROWS: Trending, Top Rated, Indian Cinema -->
+    <section class="section discover-rows" id="discover-rows" aria-label="Curated movie rows">
+      <div class="container">
+        <!-- Trending Row -->
+        <div class="movie-row-block" id="row-trending">
+          <div class="row-header">
+            <div>
+              <p class="eyebrow">This Week</p>
+              <h2 class="row-title">Trending Now</h2>
+            </div>
+            <div class="row-nav">
+              <button type="button" class="row-arrow-btn" data-scroll-row="trending-track" data-dir="-1" aria-label="Scroll Trending left">&#8592;</button>
+              <button type="button" class="row-arrow-btn" data-scroll-row="trending-track" data-dir="1" aria-label="Scroll Trending right">&#8594;</button>
+            </div>
+          </div>
+          <div class="movies-row-track" id="trending-track" tabindex="0" aria-label="Trending movies"></div>
+        </div>
+
+        <!-- Top Rated Row -->
+        <div class="movie-row-block" id="row-top-rated">
+          <div class="row-header">
+            <div>
+              <p class="eyebrow">Critically Acclaimed</p>
+              <h2 class="row-title">Top Rated Classics &amp; Hits</h2>
+            </div>
+            <div class="row-nav">
+              <button type="button" class="row-arrow-btn" data-scroll-row="top-rated-track" data-dir="-1" aria-label="Scroll Top Rated left">&#8592;</button>
+              <button type="button" class="row-arrow-btn" data-scroll-row="top-rated-track" data-dir="1" aria-label="Scroll Top Rated right">&#8594;</button>
+            </div>
+          </div>
+          <div class="movies-row-track" id="top-rated-track" tabindex="0" aria-label="Top rated movies"></div>
+        </div>
+
+        <!-- Indian Cinema Row -->
+        <div class="movie-row-block" id="row-indian">
+          <div class="row-header">
+            <div>
+              <p class="eyebrow">Bollywood, Tollywood, Kollywood &amp; Beyond</p>
+              <h2 class="row-title">Indian Cinema Spotlight</h2>
+            </div>
+            <div class="row-nav">
+              <button type="button" class="row-arrow-btn" data-scroll-row="indian-track" data-dir="-1" aria-label="Scroll Indian Cinema left">&#8592;</button>
+              <button type="button" class="row-arrow-btn" data-scroll-row="indian-track" data-dir="1" aria-label="Scroll Indian Cinema right">&#8594;</button>
+            </div>
+          </div>
+          <div class="movies-row-track" id="indian-track" tabindex="0" aria-label="Indian cinema movies"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WATCHLIST SECTION (localStorage) -->
+    <section class="section watchlist-section" id="watchlist-section" aria-labelledby="watchlist-title">
+      <div class="container">
+        <div class="section-header row-between">
+          <div>
+            <p class="eyebrow">Saved Locally</p>
+            <h2 class="section-title" id="watchlist-title">Your Watchlist</h2>
+            <p class="section-subtitle">Saved right in your browser so you never lose a film you want to watch.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-watchlist-btn" hidden>Clear All</button>
+        </div>
+
+        <div class="state-box" id="watchlist-empty">
+          <p class="state-title">Your watchlist is empty</p>
+          <p class="state-desc">Tap the bookmark icon on any movie card or inside a film’s details popup to save it for later.</p>
+          <a href="#quiz-section" class="btn btn-outline btn-sm">Take the Taste Quiz</a>
+        </div>
+
+        <div class="movies-grid" id="watchlist-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">Cine<span class="accent-text">Match</span></span>
+        <p class="footer-copy">
+          Built by <span class="accent-text">Rakshak MK</span> &bull; Personal movie discovery with pure HTML, CSS &amp; JavaScript.
+        </p>
+      </div>
+      <div class="footer-credits">
+        <p>
+          Movie data, ratings, trailers &amp; images provided by
+          <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>.
+          This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+        <p>
+          Streaming, rent &amp; buy availability data powered by
+          <a href="https://www.justwatch.com/" target="_blank" rel="noopener noreferrer">JustWatch</a>
+          via TMDB Watch Providers.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOVIE DETAILS POPUP MODAL -->
+  <div class="modal-backdrop" id="movie-modal" role="dialog" aria-modal="true" aria-labelledby="modal-movie-title" hidden>
+    <div class="modal-dialog" id="movie-modal-dialog" tabindex="-1">
+      <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Close movie details">
+        &times;
+      </button>
+
+      <!-- Modal Loader -->
+      <div class="modal-loading" id="modal-loading" hidden>
+        <div class="reel-spinner small" aria-hidden="true">
+          <svg class="reel-wheel reel-wheel-left" viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <circle cx="32" cy="32" r="29" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="7" fill="currentColor"/>
+            <circle cx="32" cy="14" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="48" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="42" cy="46" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="22" cy="46" r="5" stroke="currentColor" stroke-width="2"/>
+            <circle cx="16" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <p>Loading film details, trailer &amp; streaming platforms...</p>
+      </div>
+
+      <!-- Modal Error -->
+      <div class="modal-error" id="modal-error" hidden></div>
+
+      <!-- Modal Body -->
+      <div class="modal-body" id="modal-body" hidden>
+        <div class="modal-hero-banner" id="modal-hero-banner"></div>
+
+        <div class="modal-top-grid">
+          <div class="modal-poster-col">
+            <div class="modal-poster-wrap" id="modal-poster-wrap"></div>
+          </div>
+
+          <div class="modal-info-col">
+            <p class="modal-why-pill" id="modal-why-pill" hidden></p>
+            <h2 class="modal-title" id="modal-movie-title"></h2>
+            <p class="modal-tagline" id="modal-tagline"></p>
+
+            <div class="modal-meta-row" id="modal-meta-row"></div>
+            <div class="modal-genres" id="modal-genres"></div>
+
+            <p class="modal-overview" id="modal-overview"></p>
+
+            <div class="modal-action-bar">
+              <button type="button" class="btn btn-primary" id="modal-watchlist-btn">
+                <span id="modal-watchlist-label">Add to Watchlist</span>
+              </button>
+              <a href="#modal-watch-section" class="btn btn-outline" id="modal-jump-watch-btn">Where to Watch</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trailer Section -->
+        <section class="modal-section" id="modal-trailer-section" aria-labelledby="trailer-heading">
+          <h3 class="modal-section-title" id="trailer-heading">Official Trailer</h3>
+          <div id="modal-trailer-container"></div>
+        </section>
+
+        <!-- Where to Watch (OTT Redirects) -->
+        <section class="modal-section" id="modal-watch-section" aria-labelledby="watch-heading">
+          <div class="watch-header">
+            <div>
+              <h3 class="modal-section-title" id="watch-heading">Where to Watch</h3>
+              <p class="justwatch-credit">
+                Availability data by <a href="https://www.justwatch.com/" target="_blank" rel="noopener noreferrer">JustWatch</a> via TMDB.
+              </p>
+            </div>
+            <div class="country-picker">
+              <label for="watch-country-select" class="country-label">Country:</label>
+              <select id="watch-country-select" class="select-control select-sm"></select>
+            </div>
+          </div>
+          <div id="modal-providers-container"></div>
+        </section>
+
+        <!-- Cast Section -->
+        <section class="modal-section" id="modal-cast-section" aria-labelledby="cast-heading">
+          <h3 class="modal-section-title" id="cast-heading">Top Cast</h3>
+          <div class="cast-grid" id="modal-cast-grid"></div>
+        </section>
+
+        <!-- Similar Recommendations -->
+        <section class="modal-section" id="modal-similar-section" aria-labelledby="similar-heading">
+          <h3 class="modal-section-title" id="similar-heading">Similar Recommendations</h3>
+          <div class="similar-grid" id="modal-similar-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- API KEY SETUP MODAL -->
+  <div class="modal-backdrop" id="api-key-modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-sm" id="api-key-dialog" tabindex="-1">
+      <button type="button" class="modal-close-btn" id="api-modal-close-btn" aria-label="Close API setup">
+        &times;
+      </button>
+      <div class="api-modal-content">
+        <p class="eyebrow">TMDB Configuration</p>
+        <h2 class="modal-title" id="api-modal-title">Connect Your TMDB API Key</h2>
+        <p class="api-modal-desc">
+          CineMatch fetches real movies, trailers, cast, and JustWatch OTT availability directly from The Movie Database (TMDB).
+        </p>
+        <ol class="api-setup-steps">
+          <li>Create a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer">themoviedb.org</a>.</li>
+          <li>Go to <strong>Settings &rarr; API</strong> and copy your <strong>API Key (v3 auth)</strong>.</li>
+          <li>Paste it in <code>js/config.js</code> inside <code>TMDB_API_KEY</code> — or enter it below to save it in your browser’s <code>localStorage</code> right now.</li>
+        </ol>
+
+        <form id="api-key-form" class="api-key-form">
+          <label for="api-key-input" class="quiz-label">TMDB v3 API Key</label>
+          <input
+            type="text"
+            id="api-key-input"
+            class="text-input"
+            placeholder="e.g., a1b2c3d4e5f6..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p class="api-input-error" id="api-input-error" hidden></p>
+          <div class="api-form-actions">
+            <button type="submit" class="btn btn-primary">Save &amp; Load Movies</button>
+            <button type="button" class="btn btn-ghost" id="api-key-clear-btn">Clear Saved Key</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Scripts (classic deferred order works on both localhost and file://) -->
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/animations.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
